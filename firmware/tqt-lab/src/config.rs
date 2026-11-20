@@ -64,8 +64,11 @@ pub const SOUND_LAMP_MS: u32 = 300;
 
 // ---- Knob page selection
 
+/// Wiper voltage with the knob fully up. The potentiometer in use tops out
+/// well under the supply; measured, not assumed.
+pub const KNOB_MAX_MV: i32 = 2300;
 /// Hysteresis around zone edges: the knob must be this far into a new zone.
-pub const KNOB_HYST_MV: i32 = 150;
+pub const KNOB_HYST_MV: i32 = 100;
 /// Readings in a row (one per ~50 ms) the new zone must hold before it counts,
 /// so a missing or floating input does not flip pages.
 pub const KNOB_STABLE: u8 = 4;

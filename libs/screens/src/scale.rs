@@ -94,6 +94,25 @@ pub fn laser_on<const N: usize>(s: &Scale<N>, l: &Level, bands: &Bands, now_ms: 
     }
 }
 
+/// Dots on a circle, lit clockwise from the top as samples come in, with a
+/// brighter one leading.
+fn tare_ring(c: &mut Canvas, cx: i32, cy: i32, done: i32, total: i32) {
+    const R: f32 = 21.0;
+    let total = total.max(1);
+    for i in 0..total {
+        let a = core::f32::consts::TAU * i as f32 / total as f32;
+        let x = cx + libm::roundf(R * libm::sinf(a)) as i32;
+        let y = cy - libm::roundf(R * libm::cosf(a)) as i32;
+        let (r, col) = match i - done {
+            ..0 => (2, ACCENT),
+            0 => (3, WHITE),
+            _ => (1, DARK),
+        };
+        c.disc(x, y, r, col);
+    }
+    c.text(cx - gfx::text_width("TARE", 1) / 2, cy - 3, "TARE", 1, DIM);
+}
+
 /// The whole scale screen. The level ring shows while `l` has a reading.
 pub fn render<const N: usize>(c: &mut Canvas, s: &Scale<N>, l: &Level, v: &View) {
     let w = c.width();
@@ -116,8 +135,13 @@ pub fn render<const N: usize>(c: &mut Canvas, s: &Scale<N>, l: &Level, v: &View)
     let (done, of) = s.progress();
     match s.mode() {
         Mode::Tare => {
-            c.text_centered(40, "TARE", 3, ACCENT);
-            progress(c, 76, done, of);
+            // Taring is short and needs nothing from the user, so it stays
+            // inside the weighing layout: the number gives way to a ring of
+            // dots, one per sample averaged, and the level stays visible.
+            tare_ring(c, w / 2, 58, done, of);
+            if l.is_valid() {
+                ring(c, l, &v.bands, w / 2, 17);
+            }
         }
         Mode::Weigh => {
             let stable = s.is_stable();

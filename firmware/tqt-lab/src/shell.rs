@@ -58,7 +58,7 @@ impl Knob {
     /// start page.
     fn on_mv(&mut self, mv: Option<i32>) -> Option<usize> {
         let n = Page::ALL.len() as i32;
-        let w = SUPPLY_MV / n;
+        let w = KNOB_MAX_MV / n;
         let Some(mv) = mv else {
             self.count = 0;
             return None;
