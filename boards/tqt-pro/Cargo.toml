@@ -1,0 +1,12 @@
+[package]
+name        = "northbloom-tqt-pro"
+description = "Board support for the LILYGO T-QT Pro (ESP32-S3, 128x128 GC9107)"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+esp-hal.workspace = true
+northbloom-gc9107.workspace = true

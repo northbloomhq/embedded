@@ -1,0 +1,11 @@
+[package]
+name        = "northbloom-mpu6500"
+description = "MPU-6050/6500/9250 accelerometer driver (embedded-hal)"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+embedded-hal.workspace = true

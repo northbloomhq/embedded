@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+.vscode/
+.zed/
+.helix/
+.idea/
+.nvim.lua
+.DS_Store

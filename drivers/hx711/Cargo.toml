@@ -1,0 +1,13 @@
+[package]
+name        = "northbloom-hx711"
+description = "HX711 load-cell ADC driver (bit-banged, embedded-hal)"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+critical-section.workspace = true
+embedded-hal.workspace = true
+embedded-hal-async.workspace = true

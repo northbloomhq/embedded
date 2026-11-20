@@ -1,0 +1,10 @@
+[package]
+name        = "northbloom-gfx"
+description = "Tiny RGB565 framebuffer drawing: rectangles, 5x7 font, 7-segment digits, circles"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
