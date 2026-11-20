@@ -7,12 +7,15 @@ laser that signals "level" and "target weight reached".
 | File | Does |
 |---|---|
 | `src/main.rs` | pin claims, HX711 task, main loop (buttons, laser, redraw) |
-| `src/scale.rs` | state: tare, calibration, zero tracking, level, target |
-| `src/ui.rs` | screens |
-| `src/filter.rs` | median-of-3 plus moving average |
-| `src/buttons.rs` | debounce, short and long press |
-| `src/settings.rs` | calibration factor and level zero in flash |
+| `src/settings.rs` | finds the `nvs` partition for the settings record |
 | `src/config.rs` | pin numbers and tuning constants |
+
+The rest lives in `libs/`, shared with [`tqt-lab`](../tqt-lab):
+[`northbloom-weigh`](../../libs/weigh) (filter, tare, calibration, zero
+tracking, target), [`northbloom-level`](../../libs/level) (bubble level),
+[`northbloom-settings`](../../libs/settings) (the record in flash),
+[`northbloom-screens`](../../libs/screens) (screens, button mapping, laser
+policy) and [`northbloom-ui`](../../libs/ui) (buttons and widgets).
 
 ## Wiring
 
@@ -63,7 +66,7 @@ button (BOOT, GPIO0) and B the right (GPIO47).
   calibration and at least 1 g); again to clear it. The target replaces the
   hint on the bottom line and turns green once reached. It isn't saved.
 - Calibration: empty the platform and press B, then place the reference mass
-  (`CAL_MASS_G`, 77 g) and press B. A cancels.
+  (`cal_mass_g` in `src/config.rs`, 77 g) and press B. A cancels.
 - Until calibrated the screen shows net raw counts.
 - The green lamp means the reading is stable. "NO HX711" means DOUT never
   went low: check wiring and power.
@@ -89,7 +92,7 @@ second. The main loop polls buttons and the IMU every 20 ms and redraws every
 
 The HX711 and load cell warm up for a few minutes after power-on, so the empty
 reading creeps. Auto-zero tracking pulls the zero along while the reading is
-stable and within 0.5 g of zero (`ZERO_TRACK_MG`). Loads lighter than that,
+stable and within 0.5 g of zero (`zero_track_mg`). Loads lighter than that,
 placed very gently, are zeroed away as well.
 
 Settings live in the first sector of the `nvs` partition in a format of their

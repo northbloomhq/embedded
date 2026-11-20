@@ -1,0 +1,12 @@
+[package]
+name        = "northbloom-weigh"
+description = "Load-cell weighing: filtering, tare, two-point calibration, zero tracking, target weight"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+libm.workspace = true
+log.workspace = true

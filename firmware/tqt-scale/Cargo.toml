@@ -10,8 +10,13 @@ version.workspace      = true
 [dependencies]
 northbloom-gfx.workspace = true
 northbloom-hx711.workspace = true
+northbloom-level.workspace = true
 northbloom-mpu6500.workspace = true
+northbloom-screens.workspace = true
+northbloom-settings.workspace = true
 northbloom-tqt-pro.workspace = true
+northbloom-ui.workspace = true
+northbloom-weigh.workspace = true
 critical-section.workspace = true
 embassy-executor.workspace = true
 embassy-sync.workspace = true
@@ -21,7 +26,6 @@ esp-bootloader-esp-idf.workspace = true
 esp-hal.workspace = true
 esp-println.workspace = true
 esp-rtos.workspace = true
-esp-storage.workspace = true
-libm.workspace = true
+esp-storage = { workspace = true, features = ["embedded-storage"] }
 log.workspace = true
 static_cell.workspace = true

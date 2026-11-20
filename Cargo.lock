@@ -792,6 +792,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ef0e785f54e316f64a1e14a7a2f061a2ea0b038b284902ca71e1e1f5574cf47"
 dependencies = [
  "document-features",
+ "embedded-storage",
  "esp-hal",
  "esp-hal-procmacros",
  "esp-metadata-generated",
@@ -1232,10 +1233,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "northbloom-level"
+version = "0.1.0"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "northbloom-mpu6500"
 version = "0.1.0"
 dependencies = [
  "embedded-hal 1.0.0",
+]
+
+[[package]]
+name = "northbloom-screens"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "northbloom-gfx",
+ "northbloom-level",
+ "northbloom-ui",
+ "northbloom-weigh",
+]
+
+[[package]]
+name = "northbloom-settings"
+version = "0.1.0"
+dependencies = [
+ "embedded-storage",
 ]
 
 [[package]]
@@ -1244,6 +1270,22 @@ version = "0.1.0"
 dependencies = [
  "esp-hal",
  "northbloom-gc9107",
+]
+
+[[package]]
+name = "northbloom-ui"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "northbloom-gfx",
+]
+
+[[package]]
+name = "northbloom-weigh"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "log",
 ]
 
 [[package]]
@@ -1708,6 +1750,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "tqt-lab"
+version = "0.1.0"
+dependencies = [
+ "critical-section",
+ "embassy-embedded-hal",
+ "embassy-executor",
+ "embassy-sync 0.8.0",
+ "embassy-time",
+ "esp-backtrace",
+ "esp-bootloader-esp-idf",
+ "esp-hal",
+ "esp-println",
+ "esp-rtos",
+ "esp-storage",
+ "log",
+ "northbloom-ads1115",
+ "northbloom-gfx",
+ "northbloom-hx711",
+ "northbloom-level",
+ "northbloom-mpu6500",
+ "northbloom-screens",
+ "northbloom-settings",
+ "northbloom-tqt-pro",
+ "northbloom-ui",
+ "northbloom-weigh",
+ "static_cell",
+]
+
+[[package]]
 name = "tqt-scale"
 version = "0.1.0"
 dependencies = [
@@ -1721,12 +1792,16 @@ dependencies = [
  "esp-println",
  "esp-rtos",
  "esp-storage",
- "libm",
  "log",
  "northbloom-gfx",
  "northbloom-hx711",
+ "northbloom-level",
  "northbloom-mpu6500",
+ "northbloom-screens",
+ "northbloom-settings",
  "northbloom-tqt-pro",
+ "northbloom-ui",
+ "northbloom-weigh",
  "static_cell",
 ]
 

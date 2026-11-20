@@ -14,6 +14,9 @@
 //! A KY-008 laser on GPIO38 follows the level (solid under 0.5 deg, slow
 //! blink under 2 deg, off beyond) and flashes fast on overload or once the
 //! load reaches the target weight.
+//!
+//! The weighing, the level and the screens live in `libs/`; this file wires
+//! them to the pins, the flash and the clock.
 
 #![no_std]
 #![no_main]
@@ -23,12 +26,8 @@
     holding buffers for the duration of a data transfer."
 )]
 
-mod buttons;
 mod config;
-mod filter;
-mod scale;
 mod settings;
-mod ui;
 
 use embassy_executor::Spawner;
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
@@ -46,24 +45,26 @@ use esp_hal::{
 use esp_storage::FlashStorage;
 use log::{info, warn};
 use northbloom_gfx::Canvas;
+use northbloom_level::Level as Bubble;
 use northbloom_mpu6500::Mpu6500;
+use northbloom_screens::scale::{self as screen, Request, View};
 use northbloom_tqt_pro::{self as tqt_pro, Display, DisplayResources, Framebuffer, LCD_H, LCD_W};
+use northbloom_ui::{Button, Chord, Ev};
+use northbloom_weigh::Msg;
 use static_cell::StaticCell;
 
 use crate::{
-    buttons::{Button, Ev},
     config::*,
-    filter::Filter,
-    scale::{Mode, Scale},
-    settings::Store,
+    settings::{Settings, Store},
 };
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
 type Hx711 = northbloom_hx711::Hx711<Input<'static>, Output<'static>, Delay>;
-pub(crate) type Imu = Mpu6500<I2c<'static, Blocking>>;
+type Imu = Mpu6500<I2c<'static, Blocking>>;
+type Scale = northbloom_weigh::Scale<FILTER_LEN>;
 
-pub(crate) fn now_ms() -> u64 {
+fn now_ms() -> u64 {
     Instant::now().as_millis()
 }
 
@@ -78,6 +79,54 @@ async fn hx_task(mut hx: Hx711) {
     }
 }
 
+fn save(store: &mut Option<Store>, cfg: &Settings) -> bool {
+    store.as_mut().is_some_and(|s| s.save(cfg))
+}
+
+/// One HX711 sample into the scale, with the log lines and the flash save
+/// when a calibration finishes.
+fn on_sample(s: &mut Scale, bubble: &Bubble, store: &mut Option<Store>, cfg: &mut Settings, raw: Option<i32>) {
+    let now = now_ms();
+    let was_missing = s.no_device();
+    let factor = s.on_sample(raw, now);
+    match (was_missing, s.no_device()) {
+        (false, true) => warn!("no data from HX711 (DOUT={HX_DOUT} SCK={HX_SCK})"),
+        (true, false) => info!("HX711 answering"),
+        _ => {}
+    }
+    if let Some(raw) = raw
+        && s.samples().is_multiple_of(10)
+    {
+        let net = s.net_counts();
+        info!(
+            "raw {}  net {:.0}  {} {:.2} g  tilt {:.2} deg",
+            raw,
+            net,
+            if s.is_calibrated() { "" } else { "(uncalibrated)" },
+            s.net_g().unwrap_or(0.0),
+            bubble.tilt().unwrap_or(-1.0)
+        );
+    }
+    if let Some(f) = factor {
+        cfg.factor = f;
+        let msg = if save(store, cfg) { Msg::Saved } else { Msg::NotSaved };
+        s.show_message(msg, now);
+    }
+}
+
+/// Takes the current gravity as level and keeps it in flash.
+fn level_zero(s: &mut Scale, bubble: &mut Bubble, store: &mut Option<Store>, cfg: &mut Settings) {
+    let now = now_ms();
+    let Some(l) = bubble.set_zero() else {
+        s.show_message(Msg::NoImu, now);
+        return;
+    };
+    cfg.level = l;
+    info!("level zero: {:.4} {:.4} {:.4}", l[0], l[1], l[2]);
+    let msg = if save(store, cfg) { Msg::LevelSet } else { Msg::NotSaved };
+    s.show_message(msg, now);
+}
+
 #[esp_rtos::main]
 async fn main(spawner: Spawner) -> ! {
     esp_println::logger::init_logger_from_env();
@@ -87,11 +136,11 @@ async fn main(spawner: Spawner) -> ! {
     esp_rtos::start(timg0.timer0, p.FROM_CPU_INTR0);
 
     // Settings
-    let mut store = Store::new(FlashStorage::new(p.FLASH));
+    let mut store = settings::open(FlashStorage::new(p.FLASH));
     if store.is_none() {
         warn!("no nvs partition: settings won't be kept");
     }
-    let cfg = store.as_mut().and_then(|s| s.load()).unwrap_or_default();
+    let mut cfg = store.as_mut().and_then(|s| s.load()).unwrap_or_default();
 
     // Display
     static FB: StaticCell<Framebuffer> = StaticCell::new();
@@ -112,8 +161,8 @@ async fn main(spawner: Spawner) -> ! {
     let mut canvas = Canvas::new(fb, LCD_W, LCD_H);
 
     // Inputs
-    let (a, b) = tqt_pro::buttons(p.GPIO0, p.GPIO47);
-    let (mut btn_a, mut btn_b) = (Button::new(a), Button::new(b));
+    let (pin_a, pin_b) = tqt_pro::buttons(p.GPIO0, p.GPIO47);
+    let (mut btn_a, mut btn_b) = (Button::new(LONG_PRESS_MS), Button::new(LONG_PRESS_MS));
     let hx = Hx711::new(
         // The pull-up reads "busy" instead of noise if the wire is off.
         Input::new(p.GPIO16, InputConfig::default().with_pull(Pull::Up)),
@@ -128,7 +177,7 @@ async fn main(spawner: Spawner) -> ! {
         if cfg.factor != 0.0 { "" } else { " (not calibrated)" }
     );
 
-    let imu = I2c::new(p.I2C0, I2cConfig::default().with_frequency(Rate::from_khz(400)))
+    let mut imu = I2c::new(p.I2C0, I2cConfig::default().with_frequency(Rate::from_khz(400)))
         .ok()
         .map(|i| i.with_sda(p.GPIO18).with_scl(p.GPIO48))
         .and_then(|i| Imu::new(i, &mut Delay::new()).ok());
@@ -141,66 +190,32 @@ async fn main(spawner: Spawner) -> ! {
 
     spawner.spawn(hx_task(hx).unwrap());
 
-    let mut s = Scale {
-        store,
-        cfg,
-        imu,
-        grav: [0.0; 3],
-        grav_valid: false,
-        mode: Mode::Tare,
-        no_device: false,
-        clipped: false,
-        show_oz: false,
-        offset: 0.0,
-        filt: Filter::new(),
-        count: 0,
-        boot_skip: 10,
-        avg_n: 0,
-        avg_sum: 0,
-        cal_empty: 0,
-        msg_text: "",
-        msg_color: 0,
-        msg_until: 0,
-        target_g: None,
-    };
+    let mut s = Scale::new(WEIGH, cfg.factor);
+    let mut bubble = Bubble::new(cfg.level, LEVEL_AXES);
+    let view = View { hx_dout: HX_DOUT, hx_sck: HX_SCK, bands: LEVEL };
 
     let mut next_draw = 0;
-    let mut chord: Option<(u64, bool)> = None; // both buttons down: (since, fired)
+    let mut chord = Chord::new(CHORD_MS); // A + B: the single-button events are suppressed until both are up
     loop {
         while let Ok(sample) = SAMPLES.try_receive() {
-            s.on_sample(sample);
+            on_sample(&mut s, &bubble, &mut store, &mut cfg, sample);
         }
-        s.imu_poll();
-        let (mut a, mut b) = (btn_a.poll(), btn_b.poll());
+        if let Some(a) = imu.as_mut().and_then(|i| i.read_accel().ok()) {
+            bubble.on_accel(a);
+        }
         let now = now_ms();
-
-        // A + B together: the single-button events are suppressed until both are up.
-        if btn_a.down && btn_b.down && chord.is_none() {
-            chord = Some((now, false));
-            btn_a.long_fired = true; // no short/long events from this press
-            btn_b.long_fired = true;
+        let (mut a, mut b) = (btn_a.poll(pin_a.is_low(), now), btn_b.poll(pin_b.is_low(), now));
+        if chord.poll(&mut btn_a, &mut btn_b, &mut a, &mut b, now) {
+            s.toggle_target(now);
         }
-        if let Some((since, fired)) = chord {
-            a = Ev::None;
-            b = Ev::None;
-            if !fired && btn_a.down && btn_b.down && now - since >= CHORD_MS {
-                chord = Some((since, true));
-                s.toggle_target();
-            }
-            if !btn_a.down && !btn_b.down {
-                chord = None;
-            }
-        }
-        if a != Ev::None || b != Ev::None {
-            s.on_button(a, b);
+        if (a != Ev::None || b != Ev::None) && screen::on_buttons(&mut s, a, b, now) == Some(Request::LevelZero) {
+            level_zero(&mut s, &mut bubble, &mut store, &mut cfg);
         }
 
-        if s.mode == Mode::Message && now >= s.msg_until {
-            s.mode = Mode::Weigh;
-        }
-        laser.set_level(if s.laser_on(now) { Level::High } else { Level::Low });
+        s.tick(now);
+        laser.set_level(if screen::laser_on(&s, &bubble, &LEVEL, now) { Level::High } else { Level::Low });
         if now >= next_draw {
-            s.render(&mut canvas);
+            screen::render(&mut canvas, &s, &bubble, &view);
             lcd.flush(canvas.pixels());
             next_draw = now + REDRAW_MS;
         }

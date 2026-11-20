@@ -1,0 +1,15 @@
+[package]
+name        = "northbloom-screens"
+description = "Screens and controls for the logic crates: the scale view, the level ring, the laser policy"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+northbloom-gfx.workspace = true
+northbloom-level.workspace = true
+northbloom-ui.workspace = true
+northbloom-weigh.workspace = true
+libm.workspace = true

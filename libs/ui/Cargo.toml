@@ -1,0 +1,12 @@
+[package]
+name        = "northbloom-ui"
+description = "Shared screen pieces: palette, bars, lamps, big numbers, debounced buttons"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+northbloom-gfx.workspace = true
+libm.workspace = true

@@ -1,0 +1,11 @@
+[package]
+name        = "northbloom-level"
+description = "Bubble level from accelerometer samples: low-passed gravity, tilt against a stored zero"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+libm.workspace = true

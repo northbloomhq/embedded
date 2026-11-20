@@ -1,0 +1,11 @@
+[package]
+name        = "northbloom-settings"
+description = "The scale's settings record (calibration factor, level zero) on any embedded-storage flash"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+embedded-storage.workspace = true

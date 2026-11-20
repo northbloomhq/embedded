@@ -11,17 +11,23 @@ version      = "0.1.0"
 
 [workspace.dependencies]
 # Ours
-northbloom-ads1115 = { path = "drivers/ads1115" }
-northbloom-gc9107  = { path = "drivers/gc9107" }
-northbloom-gfx     = { path = "libs/gfx" }
-northbloom-hx711   = { path = "drivers/hx711" }
-northbloom-mpu6500 = { path = "drivers/mpu6500" }
-northbloom-tqt-pro = { path = "boards/tqt-pro" }
+northbloom-ads1115  = { path = "drivers/ads1115" }
+northbloom-gc9107   = { path = "drivers/gc9107" }
+northbloom-gfx      = { path = "libs/gfx" }
+northbloom-hx711    = { path = "drivers/hx711" }
+northbloom-level    = { path = "libs/level" }
+northbloom-mpu6500  = { path = "drivers/mpu6500" }
+northbloom-screens  = { path = "libs/screens" }
+northbloom-settings = { path = "libs/settings" }
+northbloom-tqt-pro  = { path = "boards/tqt-pro" }
+northbloom-ui       = { path = "libs/ui" }
+northbloom-weigh    = { path = "libs/weigh" }
 
 # HAL-independent
 critical-section   = "1.2.0"
 embedded-hal       = "1.0.0"
 embedded-hal-async = "1.0.0"
+embedded-storage   = "0.3.1"
 
 # ESP32-S3. Chip features live here because every board so far is an S3;
 # move them into the board/firmware crates when a second chip shows up.
@@ -32,12 +38,13 @@ esp-println            = { version = "0.18.0", features = ["esp32s3", "log-04"] 
 esp-rtos               = { version = "0.4.0", features = ["embassy", "esp32s3", "log-04"] }
 esp-storage            = { version = "0.10", features = ["esp32s3"] }
 
-embassy-executor = { version = "0.10.0", features = ["log"] }
-embassy-sync     = "0.8.0"
-embassy-time     = { version = "0.5.0", features = ["log"] }
-libm             = "0.2"
-log              = "0.4.27"
-static_cell      = "2.1.1"
+embassy-embedded-hal = "0.6.0"
+embassy-executor     = { version = "0.10.0", features = ["log"] }
+embassy-sync         = "0.8.0"
+embassy-time         = { version = "0.5.0", features = ["log"] }
+libm                 = "0.2"
+log                  = "0.4.27"
+static_cell          = "2.1.1"
 
 [profile.dev]
 # The default debug profile is too slow and too big for these chips.

@@ -5,6 +5,15 @@
 
 #![no_std]
 
+/// RGB888 -> RGB565 with the bytes swapped, so a little-endian `u16` buffer
+/// goes out big-endian: the wire order of SPI panels like the GC9107. The
+/// GC9107 driver has the same function, since drivers don't depend on this
+/// crate; this one is for code that draws without knowing the board.
+pub const fn rgb(r: u8, g: u8, b: u8) -> u16 {
+    let c = (((r as u16) & 0xF8) << 8) | (((g as u16) & 0xFC) << 3) | ((b as u16) >> 3);
+    c.swap_bytes()
+}
+
 pub struct Canvas<'a> {
     fb: &'a mut [u16],
     w: usize,
