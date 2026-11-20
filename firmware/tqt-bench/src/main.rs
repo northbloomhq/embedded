@@ -51,8 +51,9 @@ const SOUND_CH: Mux = Mux::A1;
 
 /// Supply the modules divide down from, for the bars.
 const SUPPLY_MV: i32 = 3300;
-/// Sound level that fills the bar.
-const SOUND_FULL_MV: i32 = 500;
+/// Sound level that fills the bar. These modules have no amplifier on the
+/// analog output: a clap nearby is tens of millivolts, not hundreds.
+const SOUND_FULL_MV: i32 = 100;
 /// Samples of the sound output per screen update (about 1.3 ms each).
 const SOUND_SAMPLES: usize = 32;
 /// How long the lamp stays lit after the sound module's DO pin changes.
@@ -190,6 +191,10 @@ async fn main(spawner: Spawner) -> ! {
 
     let mut adc_ok = true;
     let mut frames = 0u32;
+    // Loud moments are much shorter than the gap between log lines, so the
+    // log reports the loudest one since the last line.
+    let mut sound_peak_mv = 0;
+    let mut sound_rest_mv = None;
     loop {
         let mut light_mv = None;
         let mut sound_pp_mv = None;
@@ -202,7 +207,11 @@ async fn main(spawner: Spawner) -> ! {
                     lo = lo.min(mv);
                     hi = hi.max(mv);
                 }
-                sound_pp_mv = (hi >= lo).then_some(hi - lo);
+                if hi >= lo {
+                    sound_pp_mv = Some(hi - lo);
+                    sound_peak_mv = sound_peak_mv.max(hi - lo);
+                    sound_rest_mv = Some((hi + lo) / 2);
+                }
             } else {
                 Timer::after_millis(50).await; // nothing there; don't spin
             }
@@ -225,12 +234,14 @@ async fn main(spawner: Spawner) -> ! {
         frames += 1;
         if frames.is_multiple_of(20) {
             info!(
-                "light {:?} mV  sound p-p {:?} mV  DO lamp {}  ir {}",
+                "light {:?} mV  sound peak p-p {} mV around {:?} mV  DO lamp {}  ir {}",
                 r.light_mv,
-                r.sound_pp_mv,
+                sound_peak_mv,
+                sound_rest_mv,
                 r.sound_lamp,
                 if r.near { "near" } else { "clear" }
             );
+            sound_peak_mv = 0;
         }
 
         render(&mut canvas, &r);
