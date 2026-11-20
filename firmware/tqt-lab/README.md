@@ -5,7 +5,9 @@ scale with its laser, a big bubble level, and the [tqt-bench](../tqt-bench)
 light, sound and proximity readings, on three pages. A button or a knob picks
 the page; whatever is not shown keeps running.
 
-Status: builds; has not run on hardware yet.
+Status: runs on hardware. Weighing with the saved calibration, the sensors,
+the page button and the knob are confirmed; calibrating, the target weight
+and hot-plugging the I2C devices have not been tried on this firmware yet.
 
 | File | Does |
 |---|---|
