@@ -53,9 +53,9 @@ impl Knob {
         Self { zone: None, candidate: -1, count: 0 }
     }
 
-    /// The new zone when the knob has moved to one; the first zone after
-    /// power-on only sets where the knob is, so it doesn't override the
-    /// start page.
+    /// The new zone when the knob has settled in one. That includes the
+    /// first reading after power-on, so the page shown starts out matching
+    /// the knob. A missing knob floats near 0.4 V, which is the first page.
     fn on_mv(&mut self, mv: Option<i32>) -> Option<usize> {
         let n = Page::ALL.len() as i32;
         let w = KNOB_MAX_MV / n;
@@ -83,7 +83,8 @@ impl Knob {
             return None;
         }
         self.count = 0;
-        self.zone.replace(z).map(|_| z as usize)
+        self.zone = Some(z);
+        Some(z as usize)
     }
 }
 
