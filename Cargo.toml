@@ -11,6 +11,7 @@ version      = "0.1.0"
 
 [workspace.dependencies]
 # Ours
+northbloom-ads1115 = { path = "drivers/ads1115" }
 northbloom-gc9107  = { path = "drivers/gc9107" }
 northbloom-gfx     = { path = "libs/gfx" }
 northbloom-hx711   = { path = "drivers/hx711" }

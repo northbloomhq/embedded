@@ -3,13 +3,12 @@
 use core::fmt::Write;
 
 use libm::{round, sqrtf};
-use northbloom_gfx::{self as gfx, Canvas};
+use northbloom_gfx::{self as gfx, Canvas, StrBuf};
 use northbloom_tqt_pro::{LCD_W, rgb};
 
 use crate::{
     config::*,
     scale::{Mode, Scale},
-    strbuf::StrBuf,
 };
 
 pub const C_WHITE: u16 = rgb(255, 255, 255);

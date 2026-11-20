@@ -13,11 +13,13 @@ firmware/   one crate per device: the thing that gets flashed
 | Crate | What |
 |---|---|
 | [`northbloom-hx711`](drivers/hx711) | HX711 load-cell ADC, bit-banged, async wait for data |
+| [`northbloom-ads1115`](drivers/ads1115) | ADS1115 16-bit 4-channel I2C ADC, single-shot, blocking or start/poll |
 | [`northbloom-gc9107`](drivers/gc9107) | GC9107 SPI LCD controller, RGB565 full-frame flush |
 | [`northbloom-mpu6500`](drivers/mpu6500) | MPU-6050/6500/9250 accelerometer over I2C |
-| [`northbloom-gfx`](libs/gfx) | rectangles, 5x7 font, 7-segment digits, circles on a `u16` framebuffer |
+| [`northbloom-gfx`](libs/gfx) | rectangles, 5x7 font, 7-segment digits, circles on a `u16` framebuffer; allocation-free string buffer |
 | [`northbloom-tqt-pro`](boards/tqt-pro) | LILYGO T-QT Pro: display and buttons |
 | [`tqt-scale`](firmware/tqt-scale) | digital scale with bubble level and target laser |
+| [`tqt-bench`](firmware/tqt-bench) | light, sound and proximity modules shown live |
 
 The split is so that using one driver pulls in only that driver: each one
 depends on `embedded-hal` (and `critical-section` where it needs it) and

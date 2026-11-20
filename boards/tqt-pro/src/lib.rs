@@ -14,8 +14,10 @@
 //! "Left" and "right" are with the USB port at the bottom, which is how
 //! [`Display`] orients the picture.
 //!
-//! Not for general use: 19/20 (USB), 26-32 (flash), 33-37 (in-package PSRAM
-//! on some variants) and the strapping pins 45/46.
+//! Free on the headers: 16, 17, 18, 48 (right) and 33-39 (left). 33-37 are
+//! only free on the usual FN4R2 module; a variant with octal PSRAM uses them.
+//! Not brought out or not for general use: 19/20 (USB), 26-32 (flash and
+//! PSRAM) and the strapping pins 45/46.
 
 #![no_std]
 

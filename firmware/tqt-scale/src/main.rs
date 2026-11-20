@@ -28,7 +28,6 @@ mod config;
 mod filter;
 mod scale;
 mod settings;
-mod strbuf;
 mod ui;
 
 use embassy_executor::Spawner;

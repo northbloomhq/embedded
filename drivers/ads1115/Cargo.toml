@@ -1,0 +1,11 @@
+[package]
+name        = "northbloom-ads1115"
+description = "ADS1115 16-bit I2C ADC driver (embedded-hal)"
+authors.workspace      = true
+edition.workspace      = true
+publish.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+
+[dependencies]
+embedded-hal.workspace = true
