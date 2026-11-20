@@ -4,7 +4,8 @@ Shows what a few hobby sensor modules report, live, on a LILYGO T-QT Pro:
 light, sound and proximity. Useful for checking a module and its wiring
 before building something around it.
 
-Status: builds; not yet run on hardware.
+Status: the ADS1115 and the photoresistor channel have run on hardware. The
+sound and IR inputs build but have not been tried with their modules yet.
 
 ## Wiring
 
