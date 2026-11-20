@@ -64,9 +64,11 @@ pub const SOUND_LAMP_MS: u32 = 300;
 
 // ---- Knob page selection
 
-/// Wiper voltage with the knob fully up. The potentiometer in use tops out
-/// well under the supply; measured, not assumed.
-pub const KNOB_MAX_MV: i32 = 2300;
+/// Wiper voltages where one page's zone ends and the next begins, measured
+/// with the knob at a third and two thirds of its travel. Not equal steps:
+/// on the bench the reading rises linearly to about 2.33 V at 70 % of the
+/// turn and stays there (cause not found), so the last edge sits below that.
+pub const KNOB_EDGES_MV: [i32; 2] = [1140, 2100];
 /// Hysteresis around zone edges: the knob must be this far into a new zone.
 pub const KNOB_HYST_MV: i32 = 100;
 /// Readings in a row (one per ~50 ms) the new zone must hold before it counts,

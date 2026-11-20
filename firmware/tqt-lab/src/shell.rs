@@ -37,10 +37,12 @@ impl Page {
     }
 }
 
-/// Picks a page from the potentiometer: its range is cut into one zone per
-/// page. A new zone counts only once the reading is `KNOB_HYST_MV` past the
+/// Picks a page from the potentiometer: `KNOB_EDGES_MV` cuts its range into
+/// one zone per page. A new zone counts only once the reading is `KNOB_HYST_MV` past the
 /// edge and has stayed there for `KNOB_STABLE` readings, so a knob resting on
 /// an edge, a noisy wiper or a floating input don't flip pages.
+const _: () = assert!(KNOB_EDGES_MV.len() + 1 == Page::ALL.len());
+
 struct Knob {
     /// Zone last settled in; `None` until the first settles.
     zone: Option<i32>,
@@ -57,18 +59,16 @@ impl Knob {
     /// first reading after power-on, so the page shown starts out matching
     /// the knob. A missing knob floats near 0.4 V, which is the first page.
     fn on_mv(&mut self, mv: Option<i32>) -> Option<usize> {
-        let n = Page::ALL.len() as i32;
-        let w = KNOB_MAX_MV / n;
         let Some(mv) = mv else {
             self.count = 0;
             return None;
         };
-        let z = (mv / w).clamp(0, n - 1);
+        let z = KNOB_EDGES_MV.iter().filter(|&&e| mv >= e).count() as i32;
         let clear = match self.zone {
             None => true,
             Some(cur) if z == cur => false,
-            Some(cur) if z > cur => mv - z * w >= KNOB_HYST_MV,
-            Some(_) => (z + 1) * w - mv >= KNOB_HYST_MV,
+            Some(cur) if z > cur => mv - KNOB_EDGES_MV[z as usize - 1] >= KNOB_HYST_MV,
+            Some(_) => KNOB_EDGES_MV[z as usize] - mv >= KNOB_HYST_MV,
         };
         if !clear {
             self.count = 0;

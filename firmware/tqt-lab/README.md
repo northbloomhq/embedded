@@ -60,8 +60,8 @@ corner show which page is up.
 Changing page:
 
 - **Page button**: short press, next page (SCALE, SENSORS, LEVEL, around).
-- **Knob**: its range (0 to `KNOB_MAX_MV`, 2.3 V for the potentiometer in
-  use) is cut in three, left to right SCALE, SENSORS, LEVEL. Turning it into
+- **Knob**: its range is cut in three at `KNOB_EDGES_MV` (measured on the
+  bench, see `config.rs`), left to right SCALE, SENSORS, LEVEL. Turning it into
   another third shows that page once it has been there for about 0.2 s and
   100 mV past the edge. At power-on the page follows where the knob sits;
   without a knob the device starts on SCALE.
