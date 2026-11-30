@@ -8,12 +8,16 @@
   </a>
 </p>
 
+<p align="center"><strong>Grow forward.</strong></p>
+
 # Northbloom embedded
 
 Our base for device firmware in Rust: a driver per chip, the logic and screens
 of a device with no hardware in them, a crate per board, and the firmware that
 gets flashed. `no_std` throughout; so far on ESP32-S3 with [esp-hal] and
 [Embassy].
+
+Built by [Northbloom](https://northbloom.pages.dev/en/) · [Start a project](https://northbloom.pages.dev/en/contact/#contact)
 
 <p align="center">
   <img src="docs/screens/sheet.png" width="820" alt="Four screens of the scale: a reading of 123.4 g with the bubble level above it, a tare in progress, calibration asking for a 77 g mass, and a 250 g target reached">
@@ -129,8 +133,8 @@ times, with a thin frame around each.
 
 ## Northbloom
 
-Northbloom builds and improves products and IT for small and mid-sized
-companies. We build a new product, or improve the one you already have.
+We build and improve products and IT for small and mid-sized companies. We
+build a new product, or improve the one you already have.
 
 [northbloom.pages.dev](https://northbloom.pages.dev/en/) ·
 [Start a project](https://northbloom.pages.dev/en/contact/#contact)
