@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://northbloom.pages.dev/en/">
+  <a href="https://northbloomhq.com/en/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/brand/northbloom-wordmark-mono-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/brand/northbloom-wordmark-mono-light.svg">
@@ -17,7 +17,7 @@ of a device with no hardware in them, a crate per board, and the firmware that
 gets flashed. `no_std` throughout; so far on ESP32-S3 with [esp-hal] and
 [Embassy].
 
-Built by [Northbloom](https://northbloom.pages.dev/en/) · [Start a project](https://northbloom.pages.dev/en/contact/#contact)
+Built by [Northbloom](https://northbloomhq.com/en/) · [Start a project](https://northbloomhq.com/en/contact/#contact)
 
 <p align="center">
   <img src="docs/screens/sheet.png" width="820" alt="Four screens of the scale: a reading of 123.4 g with the bubble level above it, a tare in progress, calibration asking for a 77 g mass, and a 250 g target reached">
@@ -136,8 +136,8 @@ times, with a thin frame around each.
 We build and improve products and IT for small and mid-sized companies. We
 build a new product, or improve the one you already have.
 
-[northbloom.pages.dev](https://northbloom.pages.dev/en/) ·
-[Start a project](https://northbloom.pages.dev/en/contact/#contact)
+[northbloomhq.com](https://northbloomhq.com/en/) ·
+[Start a project](https://northbloomhq.com/en/contact/#contact)
 
 ## License
 
